@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Car Rental Website</title>
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #0a216f, #8fb9ff);
+      min-height: 100vh;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 50px;
+    }
+
+    header {
+      width: 100%;
+      background: #003366;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      user-select: none;
+      cursor: pointer;
+      color: #b3d4fc;
+    }
+
+    nav a {
+      color: #99ccff;
+      text-decoration: none;
+      margin-left: 1.4rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: color 0.3s ease;
+    }
+    nav a:hover, nav a.active {
+      color: #e6f0ff;
+      text-shadow: 0 0 8px #add8e6;
+    }
+
+    main {
+      max-width: 1000px;
+      width: 100%;
+      margin-top: 2rem;
+      background: rgba(0,0,30,0.3);
+      border-radius: 8px;
+      box-shadow: 0 8px 30px rgba(0,0,60,0.3);
+      padding: 2rem;
+    }
+
+    /* Common styles for pages */
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* Home page styles */
+    #home h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #7db9ff;
+      text-shadow: 0 0 8px #7db9ff;
+      letter-spacing: 1.2px;
+    }
+    #home p {
+      font-size: 1.25rem;
+      line-height: 1.6;
+      max-width: 600px;
+      margin-bottom: 2rem;
+      text-shadow: 0 0 4px #000a;
+    }
+    #home img {
+      max-width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #7db9ff;
+    }
+
+    /* Car list */
+    #car-list .car-card {
+      background: #003366cc;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px #000a;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #car-list .car-card:hover {
+      background: #0066cccc;
+    }
+    #car-list .car-img {
+      width: 120px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 6px;
+      box-shadow: 0 0 12px #7db9ff;
+      flex-shrink: 0;
+    }
+    #car-list .car-info {
+      flex-grow: 1;
+    }
+    #car-list .car-info h3 {
+      margin-bottom: 0.3rem;
+      font-size: 1.3rem;
+      color: #cce4ff;
+      letter-spacing: 0.5px;
+    }
+    #car-list .car-info p {
+      font-size: 0.95rem;
+      color: #aad4ff;
+      margin-bottom: 0.25rem;
+    }
+    #car-list .car-info .price {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #a3c9ff;
+    }
+
+    /* Reviews page styles */
+    #reviews h2 {
+      margin-bottom: 1rem;
+      color: #7db9ff;
+      text-shadow: 0 0 8px #7db9ff;
+    }
+    #reviews-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #3399ff88;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #00264d;
+      margin-bottom: 1.5rem;
+    }
+    .review-item {
+      border-bottom: 1px solid #3399ffaa;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.6rem;
+    }
+    .review-author {
+      font-weight: 700;
+      color: #99caff;
+    }
+    .review-date {
+      font-size: 0.8rem;
+      color: #a3c9ff;
+      margin-left: 0.5rem;
+    }
+    .review-rating {
+      color: #3399ff;
+      font-weight: 700;
+      margin: 0.3rem 0;
+    }
+    .review-comment {
+      white-space: pre-wrap;
+      color: #d0e7ff;
+    }
+
+    /* Forms and inputs reused styles */
+
+    form {
+      max-width: 420px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    label {
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: #c3d9ff;
+    }
+    input, select, textarea {
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      transition: box-shadow 0.3s ease;
+      background: #f0f8ffdd;
+      color: #001f3f;
+    }
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 0 0 10px #3399ff;
+      background: #e6f0ff;
+    }
+    button {
+      background-color: #3399ff;
+      color: #f0faff;
+      border: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.25s ease;
+      box-shadow: 0 0 15px #3399ffaa;
+    }
+    button:hover {
+      background-color: #4dabf7;
+    }
+    .error {
+      color: #ff6f6f;
+      font-size: 0.9rem;
+      margin-top: -0.8rem;
+    }
+
+    /* User greeting */
+    #user-greeting {
+      font-weight: 600;
+      color: #99caff;
+      margin-left: 1.5rem;
+      font-size: 1rem;
+      user-select: none;
+    }
+
+    /* Payment success message */
+    #payment-success {
+      padding: 1.5rem;
+      border-radius: 10px;
+      background-color: #004080;
+      text-align: center;
+      font-size: 1.3rem;
+      color: #cce4ff;
+      box-shadow: 0 0 25px #99ccff;
+      margin-top: 1rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 0.8rem;
+        align-items: flex-start;
+      }
+      nav a {
+        margin-left: 0;
+        margin-right: 1rem;
+      }
+      main {
+        padding: 1rem;
+      }
+      #car-list .car-card {
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      #car-list .car-img {
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="logo">RentACar</h1>
+    <nav>
+      <a href="#" data-page="home" class="nav-link active">Home</a>
+      <a href="#" data-page="car-list" class="nav-link">Available Cars</a>
+      <a href="#" data-page="booking" class="nav-link" id="nav-booking" style="display:none;">Booking</a>
+      <a href="#" data-page="payment" class="nav-link" id="nav-payment" style="display:none;">Payment</a>
+      <a href="#" data-page="reviews" class="nav-link" id="nav-reviews">Reviews</a>
+      <a href="#" data-page="login" class="nav-link" id="login-nav">Login/Register</a>
+      <span id="user-greeting" style="display:none;"></span>
+      <a href="#" id="logout-link" style="display:none; margin-left:1rem; color:#ff8a80;">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Home Page -->
+    <section id="home" class="page active">
+      <h2>Welcome to RentACar</h2>
+      <p>Your trusted partner for hassle-free car rentals. Choose from a diverse fleet and book your ride today!</p>
+      <img src="https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=900&q=80" alt="Car rental" />
+    </section>
+
+    <!-- Car List Page -->
+    <section id="car-list" class="page">
+      <h2>Available Cars</h2>
+      <div id="cars-container"></div>
+    </section>
+
+    <!-- Booking Page -->
+    <section id="booking" class="page">
+      <h2>Book a Car</h2>
+      <p id="booking-car-selected" style="font-style: italic; margin-bottom: 1rem;"></p>
+      <form id="booking-form">
+        <label for="pickup-date">Pick-up Date</label>
+        <input type="date" id="pickup-date" required />
+        <label for="dropoff-date">Drop-off Date</label>
+        <input type="date" id="dropoff-date" required />
+        <label for="driver-age">Driver Age</label>
+        <input type="number" id="driver-age" required min="18" max="100" />
+        <button type="submit">Confirm Booking</button>
+        <p class="error" id="booking-error" style="display:none;"></p>
+      </form>
+    </section>
+
+    <!-- Payment Page -->
+    <section id="payment" class="page">
+      <h2>Payment</h2>
+      <form id="payment-form">
+        <label for="card-name">Cardholder Name</label>
+        <input type="text" id="card-name" required placeholder="Name on card" />
+        <label for="card-number">Card Number</label>
+        <input type="text" id="card-number" required placeholder="1234 5678 9012 3456" maxlength="19" />
+        <label for="expiry-date">Expiration Date</label>
+        <input type="month" id="expiry-date" required />
+        <label for="cvv">CVV</label>
+        <input type="password" id="cvv" required maxlength="4" placeholder="123" />
+        <button type="submit">Make Payment</button>
+      </form>
+      <div id="payment-success" style="display:none;">
+        Payment successful! Thank you for your booking.
+      </div>
+    </section>
+
+    <!-- Reviews Page -->
+    <section id="reviews" class="page">
+      <h2>Service Reviews</h2>
+      <div id="reviews-list">Loading reviews...</div>
+      <form id="review-form" style="margin-top: 20px;">
+        <label for="review-rating">Rating</label>
+        <select id="review-rating" required>
+          <option value="">Select rating</option>
+          <option value="5">5 - Excellent</option>
+          <option value="4">4 - Very Good</option>
+          <option value="3">3 - Good</option>
+          <option value="2">2 - Fair</option>
+          <option value="1">1 - Poor</option>
+        </select>
+        <label for="review-comment">Comment</label>
+        <textarea id="review-comment" rows="4" placeholder="Write your review here (optional)"></textarea>
+        <button type="submit">Submit Review</button>
+        <p class="error" id="review-error" style="display:none; margin-top: 0;"></p>
+      </form>
+    </section>
+
+    <!-- Login/Register Page -->
+    <section id="login" class="page">
+      <h2 id="login-title">Login to Your Account</h2>
+
+      <form id="login-form">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" required placeholder="Enter your email" />
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" required placeholder="Enter your password" />
+        <button type="submit">Login</button>
+        <p style="margin-top:1rem; color:#99ccff;">New user? <a href="#" id="show-register" style="color:#add8e6;">Register here</a></p>
+        <p class="error" id="login-error" style="display:none;"></p>
+      </form>
+
+      <form id="register-form" style="display: none;">
+        <label for="register-name">Full Name</label>
+        <input type="text" id="register-name" required placeholder="Your full name" />
+        <label for="register-email">Email</label>
+        <input type="email" id="register-email" required placeholder="Your email" />
+        <label for="register-password">Password</label>
+        <input type="password" id="register-password" required placeholder="Create a password" />
+        <button type="submit">Register</button>
+        <p style="margin-top:1rem; color:#99ccff;">Already have an account? <a href="#" id="show-login" style="color:#add8e6;">Login here</a></p>
+        <p class="error" id="register-error" style="display:none;"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = 'http://localhost:3000';
+
+    let currentPage = 'home';
+    let loggedInUser = null;
+    let token = null;
+    let selectedCar = null;
+    let bookingDetails = null;
+
+    // Elements
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('nav .nav-link');
+    const loginNav = document.getElementById('login-nav');
+    const logoutLink = document.getElementById('logout-link');
+    const userGreeting = document.getElementById('user-greeting');
+    const navBooking = document.getElementById('nav-booking');
+    const navPayment = document.getElementById('nav-payment');
+    const navReviews = document.getElementById('nav-reviews');
+
+    // Reviews page elements
+    const reviewsList = document.getElementById('reviews-list');
+    const reviewForm = document.getElementById('review-form');
+    const reviewRating = document.getElementById('review-rating');
+    const reviewComment = document.getElementById('review-comment');
+    const reviewError = document.getElementById('review-error');
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadSession();
+      await fetchAndRenderCars();
+      setupNavigation();
+      setupLoginRegisterForms();
+      setupBookingForm();
+      setupPaymentForm();
+      setupLogout();
+      setupServiceReviewForm();
+      updateNavVisibility(false, false);
+    });
+
+    function loadSession() {
+      const storedUser = localStorage.getItem('car_rental_user');
+      const storedToken = localStorage.getItem('car_rental_token');
+      if (storedUser && storedToken) {
+        loggedInUser = JSON.parse(storedUser);
+        token = storedToken;
+        userGreeting.textContent = `Hello, ${loggedInUser.name}`;
+        userGreeting.style.display = 'inline';
+        loginNav.style.display = 'none';
+        logoutLink.style.display = 'inline';
+      }
+    }
+
+    async function fetchAndRenderCars() {
+      try {
+        const res = await fetch(`${API_BASE}/cars`);
+        if (!res.ok) throw new Error('Failed to fetch cars');
+        const cars = await res.json();
+        renderCarList(cars);
+      } catch (error) {
+        alert('Error fetching car list: ' + error.message);
+        console.error('Fetch cars error:', error);
+      }
+    }
+
+    function renderCarList(cars) {
+      const container = document.getElementById('cars-container');
+      container.innerHTML = '';
+      cars.forEach(car => {
+        const card = document.createElement('div');
+        card.className = 'car-card';
+        card.dataset.id = car.id;
+        card.innerHTML = `
+          <img src="${car.image}" alt="${car.name}" class="car-img"/>
+          <div class="car-info">
+            <h3>${car.name}</h3>
+            <p>Type: ${car.type}</p>
+            <p>Seats: ${car.seats}</p>
+            <p class="price">$${car.price_per_day} / day</p>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (!loggedInUser) {
+            alert('Please login to book a car.');
+            navigateTo('login');
+            return;
+          }
+          selectedCar = car;
+          document.getElementById('booking-car-selected').textContent = `Selected Car: ${car.name} ($${car.price_per_day}/day)`;
+          updateNavVisibility(true, false);
+          navigateTo('booking');
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function setupNavigation() {
+      navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+          e.preventDefault();
+          const page = link.dataset.page;
+          if (page === 'booking' && !loggedInUser) {
+            alert('Please login to access booking page.');
+            navigateTo('login');
+            return;
+          }
+          if (page === 'payment' && !bookingDetails) {
+            alert('Please complete booking before payment.');
+            navigateTo('booking');
+            return;
+          }
+          if (page === 'reviews') {
+            loadServiceReviews();
+          }
+          navigateTo(page);
+        });
+      });
+      document.getElementById('logo').addEventListener('click', () => {
+        navigateTo('home');
+      });
+    }
+
+    function navigateTo(page) {
+      if (currentPage === page) return;
+      pages.forEach(p => {
+        p.id === page ? p.classList.add('active') : p.classList.remove('active');
+      });
+      navLinks.forEach(link => {
+        link.dataset.page === page ? link.classList.add('active') : link.classList.remove('active');
+      });
+      currentPage = page;
+    }
+
+    function updateNavVisibility(showBooking = false, showPayment = false) {
+      if (loggedInUser) {
+        navBooking.style.display = showBooking ? '' : 'none';
+        navPayment.style.display = showPayment ? '' : 'none';
+        loginNav.style.display = 'none';
+        logoutLink.style.display = 'inline';
+        userGreeting.style.display = 'inline';
+      } else {
+        navBooking.style.display = 'none';
+        navPayment.style.display = 'none';
+        loginNav.style.display = '';
+        logoutLink.style.display = 'none';
+        userGreeting.style.display = 'none';
+      }
+    }
+
+    function setupLoginRegisterForms() {
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const showRegisterLink = document.getElementById('show-register');
+      const showLoginLink = document.getElementById('show-login');
+      const loginError = document.getElementById('login-error');
+      const registerError = document.getElementById('register-error');
+
+      showRegisterLink.addEventListener('click', e => {
+        e.preventDefault();
+        loginForm.style.display = 'none';
+        registerForm.style.display = '';
+        document.getElementById('login-title').textContent = 'Register a New Account';
+        loginError.style.display = 'none';
+        registerError.style.display = 'none';
+      });
+      showLoginLink.addEventListener('click', e => {
+        e.preventDefault();
+        loginForm.style.display = '';
+        registerForm.style.display = 'none';
+        document.getElementById('login-title').textContent = 'Login to Your Account';
+        loginError.style.display = 'none';
+        registerError.style.display = 'none';
+      });
+      loginForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        loginError.style.display = 'none';
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        try {
+          const res = await fetch(`${API_BASE}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            loginError.textContent = data.error || 'Login failed';
+            loginError.style.display = 'block';
+            return;
+          }
+          loggedInUser = data.user;
+          token = data.token;
+          localStorage.setItem('car_rental_user', JSON.stringify(loggedInUser));
+          localStorage.setItem('car_rental_token', token);
+          userGreeting.textContent = `Hello, ${loggedInUser.name}`;
+          userGreeting.style.display = 'inline';
+          loginNav.style.display = 'none';
+          logoutLink.style.display = 'inline';
+          loginForm.reset();
+          alert('Logged in successfully!');
+          navigateTo('home');
+        } catch (error) {
+          loginError.textContent = `Error during login: ${error.message}`;
+          loginError.style.display = 'block';
+          console.error(error);
+        }
+      });
+      registerForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        registerError.style.display = 'none';
+        const name = document.getElementById('register-name').value.trim();
+        const email = document.getElementById('register-email').value.trim();
+        const password = document.getElementById('register-password').value.trim();
+        try {
+          const res = await fetch(`${API_BASE}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            registerError.textContent = data.error || 'Registration failed';
+            registerError.style.display = 'block';
+            return;
+          }
+          alert('Registered successfully! Please login now.');
+          registerForm.reset();
+          registerForm.style.display = 'none';
+          loginForm.style.display = '';
+          document.getElementById('login-title').textContent = 'Login to Your Account';
+        } catch (error) {
+          registerError.textContent = `Error during registration: ${error.message}`;
+          registerError.style.display = 'block';
+          console.error(error);
+        }
+      });
+    }
+
+    function setupBookingForm() {
+      const bookingForm = document.getElementById('booking-form');
+      const errorElem = document.getElementById('booking-error');
+
+      // bookingForm.addEventListener('submit', async e => {
+      //   e.preventDefault();
+      //   errorElem.style.display = 'none';
+      //   const pickupDate = document.getElementById('pickup-date').value;
+      //   const dropoffDate = document.getElementById('dropoff-date').value;
+      //   const driverAge = parseInt(document.getElementById('driver-age').value, 10);
+      //   if (!selectedCar) {
+      //     errorElem.textContent = "No car selected. Please select a car from 'Available Cars' page.";
+      //     errorElem.style.display = 'block';
+      //     return;
+      //   }
+      //   if (!pickupDate || !dropoffDate) {
+      //     errorElem.textContent = "Please select both pickup and dropoff dates.";
+      //     errorElem.style.display = 'block';
+      //     return;
+      //   }
+      //   if (pickupDate > dropoffDate) {
+      //     errorElem.textContent = "Drop-off date must be after pick-up date.";
+      //     errorElem.style.display = 'block';
+      //     return;
+      //   }
+      //   if (driverAge < 18) {
+      //     errorElem.textContent = "Driver must be at least 18 years old.";
+      //     errorElem.style.display = 'block';
+      //     return;
+      //   }
+      //   const days = Math.ceil((new Date(dropoffDate) - new Date(pickupDate)) / (1000*60*60*24)) + 1;
+      //   const totalPrice = days * selectedCar.price_per_day;
+      //   try {
+      //     const res = await fetch(`${API_BASE}/bookings`, {
+      //       method: 'POST',
+      //       headers: { 
+      //         'Content-Type': 'application/json',
+      //         'Authorization': `Bearer ${token}`
+      //       },
+      //       body: JSON.stringify({
+      //         car_id: selectedCar.id,
+      //         pickup_date: pickupDate,
+      //         dropoff_date: dropoffDate,
+      //         driver_age: driverAge,
+      //         total_price: totalPrice
+      //       })
+      //     });
+      //     const data = await res.json();
+      //     if (!res.ok) throw new Error(data.error || 'Booking failed');
+      //     bookingDetails = {
+      //       id: data.bookingId,
+      //       car: selectedCar,
+      //       pickupDate,
+      //       dropoffDate,
+      //       driverAge,
+      //       days,
+      //       totalPrice
+      //     };
+      //     alert(`Booking confirmed for ${selectedCar.name}. Total price: $${totalPrice.toFixed(2)}.`);
+      //     updateNavVisibility(true, true);
+      //     navigateTo('payment');
+      //     bookingForm.reset();
+      //   } catch(error) {
+      //     errorElem.textContent = error.message;
+      //     errorElem.style.display = 'block';
+      //     console.error(error);
+      bookingForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  errorElem.style.display = 'none';
+  const pickupDate = document.getElementById('pickup-date').value;
+  const dropoffDate = document.getElementById('dropoff-date').value;
+  const driverAge = parseInt(document.getElementById('driver-age').value, 10);
+  
+  if (!selectedCar) {
+    errorElem.textContent = "No car selected. Please select a car from 'Available Cars' page.";
+    errorElem.style.display = 'block';
+    return;
+  }
+  if (!pickupDate || !dropoffDate) {
+    errorElem.textContent = "Please select both pickup and dropoff dates.";
+    errorElem.style.display = 'block';
+    return;
+  }
+  if (pickupDate > dropoffDate) {
+    errorElem.textContent = "Drop-off date must be after pick-up date.";
+    errorElem.style.display = 'block';
+    return;
+  }
+  if (driverAge < 18) {
+    errorElem.textContent = "Driver must be at least 18 years old.";
+    errorElem.style.display = 'block';
+    return;
+  }
+
+  // Check car availability
+  const availabilityRes = await fetch(`${API_BASE}/cars/${selectedCar.id}/availability`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      pickup_date: pickupDate,
+      dropoff_date: dropoffDate
+    })
+  });
+
+  if (!availabilityRes.ok) {
+    const availabilityData = await availabilityRes.json();
+    errorElem.textContent = availabilityData.error || 'Car is not available for the selected dates.';
+    errorElem.style.display = 'block';
+    return;
+  }
+
+  const days = Math.ceil((new Date(dropoffDate) - new Date(pickupDate)) / (1000*60*60*24)) + 1;
+  const totalPrice = days * selectedCar.price_per_day;
+
+  try {
+    const res = await fetch(`${API_BASE}/bookings`, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        car_id: selectedCar.id,
+        pickup_date: pickupDate,
+        dropoff_date: dropoffDate,
+        driver_age: driverAge,
+        total_price: totalPrice
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Booking failed');
+    bookingDetails = {
+      id: data.bookingId,
+      car: selectedCar,
+      pickupDate,
+      dropoffDate,
+      driverAge,
+      days,
+      totalPrice
+    };
+    alert(`Booking confirmed for ${selectedCar.name}. Total price: $${totalPrice.toFixed(2)}.`);
+    updateNavVisibility(true, true);
+    navigateTo('payment');
+    bookingForm.reset();
+  } catch(error) {
+    errorElem.textContent = error.message;
+    errorElem.style.display = 'block';
+    console.error(error);
+  }
+})};
+
+        
+      
+    function setupPaymentForm() {
+      const paymentForm = document.getElementById('payment-form');
+      const paymentSuccess = document.getElementById('payment-success');
+      const cardNumberInput = document.getElementById('card-number');
+
+      cardNumberInput.addEventListener('input', e => {
+        let val = e.target.value.replace(/\D/g, '');
+        if(val.length > 16) val = val.slice(0,16);
+        let formatted = '';
+        for (let i=0; i<val.length; i+=4) {
+          if(i>0) formatted += ' ';
+          formatted += val.substr(i,4);
+        }
+        e.target.value = formatted;
+      });
+
+      paymentForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!bookingDetails) {
+          alert('No booking information found. Please make a booking first.');
+          navigateTo('booking');
+          return;
+        }
+        const name = document.getElementById('card-name').value.trim();
+        const cardNumber = cardNumberInput.value.replace(/\s/g, '');
+        const expiryDate = document.getElementById('expiry-date').value;
+        const cvv = document.getElementById('cvv').value.trim();
+
+        if(name.length<3) { alert('Please enter a valid cardholder name.'); return; }
+        if(!/^\d{16}$/.test(cardNumber)) { alert('Card number must be 16 digits.'); return; }
+        if(!expiryDate) { alert('Please enter expiration date.'); return; }
+        const today = new Date();
+        const [year, month] = expiryDate.split('-').map(Number);
+        const expiry = new Date(year, month-1, 1);
+        if(expiry < today) { alert('Card has expired.'); return; }
+        if(!/^\d{3,4}$/.test(cvv)) { alert('Invalid CVV.'); return; }
+
+        try {
+          const res = await fetch(`${API_BASE}/payment`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              bookingId: bookingDetails.id,
+              paymentMethod: 'card',
+              amount: bookingDetails.totalPrice,
+              transactionId: null
+            })
+          });
+          const data = await res.json();
+          if(!res.ok) throw new Error(data.error || 'Payment failed');
+          paymentForm.style.display = 'none';
+          paymentSuccess.style.display = 'block';
+          selectedCar = null;
+          bookingDetails = null;
+          updateNavVisibility(false, false);
+        } catch(error) {
+          alert('Payment error: ' + error.message);
+          console.error(error);
+        }
+      });
+    }
+
+    function setupLogout() {
+      logoutLink.addEventListener('click', e => {
+        e.preventDefault();
+        localStorage.removeItem('car_rental_user');
+        localStorage.removeItem('car_rental_token');
+        loggedInUser = null;
+        token = null;
+        userGreeting.style.display = 'none';
+        loginNav.style.display = '';
+        logoutLink.style.display = 'none';
+        alert('Logged out successfully.');
+        navigateTo('home');
+        updateNavVisibility(false, false);
+      });
+    }
+
+    async function loadServiceReviews() {
+      reviewsList.innerHTML = 'Loading reviews...';
+      reviewError.style.display = 'none';
+      if (!loggedInUser) {
+        reviewForm.style.display = 'none';
+      } else {
+        reviewForm.style.display = '';
+        reviewRating.value = '';
+        reviewComment.value = '';
+      }
+      try {
+        const res = await fetch(`${API_BASE}/service-reviews`);
+        if(!res.ok) throw new Error('Failed to load reviews');
+        const reviews = await res.json();
+        if(reviews.length === 0){
+          reviewsList.innerHTML = '<p>No service reviews yet. Please submit your review below.</p>';
+          return;
+        }
+        reviewsList.innerHTML = '';
+        reviews.forEach(r => {
+          const div = document.createElement('div');
+          div.className = 'review-item';
+          div.innerHTML = `
+            <div><span class="review-author">${escapeHtml(r.user_name)}</span> <span class="review-date">${new Date(r.created_at).toLocaleDateString()}</span></div>
+            <div class="review-rating">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+            <div class="review-comment">${escapeHtml(r.comment || '')}</div>
+          `;
+          reviewsList.appendChild(div);
+        });
+      } catch(error) {
+        reviewsList.innerHTML = '<p>Error loading reviews.</p>';
+        console.error(error);
+      }
+    }
+
+    function setupServiceReviewForm() {
+      reviewForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        reviewError.style.display = 'none';
+        const rating = parseInt(reviewRating.value);
+        const comment = reviewComment.value.trim();
+        if (!rating || rating < 1 || rating > 5) {
+          reviewError.textContent = 'Please select a rating between 1 and 5.';
+          reviewError.style.display = 'block';
+          return;
+        }
+        if(!loggedInUser) {
+          reviewError.textContent = 'Please login to submit a review.';
+          reviewError.style.display = 'block';
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/service-reviews`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ rating, comment })
+          });
+          const data = await res.json();
+          if(!res.ok) {
+            throw new Error(data.error || 'Failed to submit review');
+          }
+          alert('Review submitted successfully.');
+          reviewRating.value = '';
+          reviewComment.value = '';
+          loadServiceReviews();
+        } catch(error) {
+          reviewError.textContent = error.message;
+          reviewError.style.display = 'block';
+          console.error(error);
+        }
+      });
+    }
+
+    // Utility to escape HTML safely
+    function escapeHtml(str) {
+      return str.replace(/[&<>"'`=\/]/g, s => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;',
+        '`':'&#x60;',
+        '=':'&#x3D;',
+        '/':'&#x2F;'
+      })[s]);
+    }
+    function renderCarList(cars) {
+  const container = document.getElementById('cars-container');
+  container.innerHTML = '';
+  cars.forEach(car => {
+    const card = document.createElement('div');
+    card.className = 'car-card';
+    card.dataset.id = car.id;
+    card.innerHTML = `
+      <img src="${car.image}" alt="${car.name}" class="car-img"/>
+      <div class="car-info">
+        <h3>${car.name}</h3>
+        <p>Type: ${car.type}</p>
+        <p>Seats: ${car.seats}</p>
+        <p class="price">$${car.price_per_day} / day</p>
+        <p class="availability" id="availability-${car.id}">Available</p>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      if (!loggedInUser ) {
+        alert('Please login to book a car.');
+        navigateTo('login');
+        return;
+      }
+      selectedCar = car;
+      document.getElementById('booking-car-selected').textContent = `Selected Car: ${car.name} ($${car.price_per_day}/day)`;
+      updateNavVisibility(true, false);
+      navigateTo('booking');
+    });
+    container.appendChild(card);
+  });
+}
+
+  </script>
+</body>
+</html>
